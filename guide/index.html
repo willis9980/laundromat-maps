@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Viewing bot outputs in the Tesla browser</title><style>body{font:19px/1.55 -apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:1100px;margin:0 auto;padding:18px 22px;color:#1b1b1b;background:#fff}
+h1{font-size:34px}h2{font-size:28px;border-bottom:2px solid #ddd;padding-bottom:4px;margin-top:36px}h3{font-size:23px}
+a{color:#0b57d0;word-break:break-word}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:17px}th,td{border:1px solid #ccc;padding:8px;vertical-align:top;text-align:left}th{background:#f1f3f5}
+code{background:#f3f3f3;padding:1px 5px;border-radius:4px;font-size:16px}pre{background:#f6f8fa;padding:12px;overflow:auto;font-size:15px}pre code{background:none;padding:0}
+blockquote{border-left:5px solid #f0ad4e;background:#fff8ec;margin:14px 0;padding:8px 14px}
+.nav a{display:inline-block;padding:12px 18px;margin:4px 8px 4px 0;background:#0b57d0;color:#fff;border-radius:8px;text-decoration:none;font-weight:600}
+</style></head><body>
+<div class="nav"><a href="../">Trade-area map</a><a href="../hub/">Hub (all outputs)</a><a href="../docs/tesla-viewing-guide.md">Markdown source</a></div>
+<h1 id="viewing-bot-outputs-in-the-tesla-browser">Viewing bot outputs in the Tesla browser</h1>
+<p><em>Setup guide for Chad Willis · written Wed Dec 16, 2026 · for the 2026 Model Y "Ruby"</em></p>
+<p><strong>Open this guide in the car:</strong> https://willis9980.github.io/laundromat-maps/guide/</p>
+<hr />
+<h2 id="the-short-version">The short version</h2>
+<ol>
+<li><strong>Public stuff</strong> (guides, general research, maps with no private numbers) goes on <strong>GitHub Pages</strong> in the public repo `willis9980/laundromat-maps`. It needs no login, so it opens reliably in the car. This is where the trade-area map already lives: https://willis9980.github.io/laundromat-maps/</li>
+<li><strong>Laundromat deal numbers</strong> (asking prices you're tracking, offers, financials, seller details) go on a <strong>separate, protected site</strong>: a Cloudflare Pages project locked with <strong>Cloudflare Access</strong>, which emails you a one-time PIN. Until that's set up, keep deal numbers off the web.</li>
+<li><strong>ReincarnAtIon personal material</strong> (family voice samples, likeness, personal data about your father or family) <strong>never goes on a public web host</strong>, not even behind a password or at a hard-to-guess link. Keep it on your PC, OneDrive, or a private repo that you view on your phone or PC.</li>
+<li>Every page gets a <strong>short, predictable address</strong> ending in a folder name, e.g. `…/laundromat/trade-area-map/`, and a <strong>hub page</strong> that lists everything so you only have to type or bookmark one address.</li>
+<li>Deliver <strong>HTML pages and reasonably sized JPG/PNG images</strong>. Avoid PDFs, downloads, and anything that needs a sign-in popup.</li>
+</ol>
+<blockquote>
+<p><strong>Heads-up about the current map.</strong> The live map at https://willis9980.github.io/laundromat-maps/ is in a <strong>public</strong> repo. Anyone who finds the link can open it. The page includes public listing prices for stores that are for sale (e.g. "for sale $…") and "DEAL TARGET" notes. If you consider that sensitive, move the map to the protected site described in section 4. Nothing was changed on the map for this guide.</p>
+</blockquote>
+<hr />
+<h2 id="1-which-hosting-to-use">1. Which hosting to use</h2>
+<h3 id="options-compared">Options compared</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Cost</th>
+<th>Private?</th>
+<th>Works in the Tesla browser?</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GitHub Pages, public repo</strong></td>
+<td>Free</td>
+<td><strong>No.</strong> Anyone with the link can view it, and the repo files are public too.</td>
+<td><strong>Yes.</strong> Plain HTTPS pages with no login.</td>
+<td><strong>Use for non-sensitive outputs.</strong> Already working.</td>
+</tr>
+<tr>
+<td>GitHub Pages, private repo</td>
+<td>Needs a paid plan (Pro or higher) to publish Pages from a private repo</td>
+<td><strong>Still public.</strong> A private repo's Pages site is public unless it's <em>privately published</em>, and that needs GitHub Enterprise Cloud for an organization (<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site">GitHub docs</a>, <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits">Pages limits</a>).</td>
+<td>Yes, because it's public anyway.</td>
+<td><strong>Don't bother.</strong> You pay and get no privacy.</td>
+</tr>
+<tr>
+<td>github.com pages that need a login (private repo file view, gists on a private account)</td>
+<td>–</td>
+<td>Yes</td>
+<td><strong>Poor.</strong> You'd have to sign in to GitHub on the car screen.</td>
+<td>Avoid.</td>
+</tr>
+<tr>
+<td><strong>Cloudflare Pages + Cloudflare Access (email one-time PIN)</strong></td>
+<td>Free for small use (Access free tier covers up to 50 users)</td>
+<td><strong>Yes.</strong> The server checks access before sending any file.</td>
+<td>Good. It's a normal web form: type your email, get a 6-digit code by email, type it in. No popup windows.</td>
+<td><strong>Use for deal numbers.</strong></td>
+</tr>
+<tr>
+<td>Netlify password protection</td>
+<td>Paid (Pro plans; not on free plans) (<a href="https://docs.netlify.com/manage/security/secure-access-to-sites/password-protection/">Netlify docs</a>)</td>
+<td>Yes, with a shared password</td>
+<td>Good. A simple password prompt.</td>
+<td>Fine, but it costs money. Cloudflare Access is free.</td>
+</tr>
+<tr>
+<td>StatiCrypt (password-encrypts an HTML file, which then decrypts in the browser)</td>
+<td>Free, open source (<a href="https://github.com/robinmoisson/staticrypt">GitHub</a>)</td>
+<td>Partly. Only the HTML is encrypted. Separate image or data files next to it are <strong>not</strong> encrypted unless they're embedded in the page. The encrypted file can be downloaded and attacked offline, so it needs a long password.</td>
+<td>Probably yes (it uses standard browser crypto), but <strong>unverified</strong> on the Tesla.</td>
+<td>OK as a light lock for mildly sensitive pages. Not for anything truly private.</td>
+</tr>
+<tr>
+<td>Hard-to-guess ("secret") URLs</td>
+<td>Free</td>
+<td><strong>No, not really.</strong> The link leaks through browser history, bookmarks, shared messages, and referrers. The Tesla keeps browsing history.</td>
+<td>Yes</td>
+<td>Only as an extra layer, never as the only protection.</td>
+</tr>
+<tr>
+<td>Plain static hosts (Surge, tiiny.host, file hosts, paste sites)</td>
+<td>Free or paid</td>
+<td>Usually public; some are temporary</td>
+<td>Usually yes</td>
+<td>No advantage over GitHub Pages, and links can expire.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="recommendation">Recommendation</h3>
+<ul>
+<li><strong>Public tier:</strong> GitHub Pages on `willis9980/laundromat-maps` (keep the name and the map's address as they are; see section 3).</li>
+<li><strong>Protected tier:</strong> a Cloudflare Pages project, e.g. `chad-private`, giving `https://chad-private.pages.dev`, with Cloudflare Access turned on for <strong>every</strong> address of the project and an allow-list containing only your email. You sign in with a one-time PIN sent to your email (<a href="https://developers.cloudflare.com/cloudflare-one/identity/one-time-pin/">Cloudflare OTP docs</a>). The PIN expires after 10 minutes.</li>
+<li>Careful: in Cloudflare Pages, the "Enable access policy" switch protects only the <em>preview</em> addresses. The main `<project>.pages.dev` address has to be covered separately, so test every address afterwards (<a href="https://revdoku.com/blog/how-to-password-protect-a-cloudflare-pages-site/">walkthrough</a>).</li>
+<li><strong>Never-online tier:</strong> ReincarnAtIon personal data stays off the web (section 4).</li>
+</ul>
+<p>Why not passwords or logins in the car? Typing on the Tesla's on-screen keyboard is slow, and owners report that the keyboard sometimes loses special characters until the screen is restarted, and that there's no copy and paste (<a href="https://teslamotorsclub.com/tmc/threads/no-way-to-enter-an-email-address-in-the-browser.339349/">Tesla Motors Club</a>). One owner reported that the browser saved login names but not passwords (<a href="https://teslamotorsclub.com/tmc/threads/can-the-in-car-browser-save-passwords.46284/">TMC</a>). So prefer pages that need no sign-in. If a sign-in is unavoidable, a typed email code is easier than an OAuth or SSO popup.</p>
+<hr />
+<h2 id="2-step-by-step-on-your-windows-pc">2. Step-by-step on your Windows PC</h2>
+<h3 id="a-the-public-site-already-done">A. The public site (already done)</h3>
+<p>The public site already exists, so you don't need to create anything:</p>
+<ul>
+<li>Repo: https://github.com/willis9980/laundromat-maps (public)</li>
+<li>Site: https://willis9980.github.io/laundromat-maps/ (Pages publishes from the `main` branch, root folder)</li>
+<li>The trade-area map is the home page (`index.html`).</li>
+</ul>
+<p>To look at or add files yourself:</p>
+<ol>
+<li>Go to https://github.com/willis9980/laundromat-maps and sign in.</li>
+<li>To add a file, click <strong>Add file → Upload files</strong>, drag the file in, and click <strong>Commit changes</strong>.</li>
+<li>Wait 1–2 minutes, then open the matching address (section 3). If you still see the old version, refresh. GitHub Pages tells browsers to cache pages for up to 10 minutes.</li>
+</ol>
+<p>If you ever want a fresh public repo, for reference: <strong>New repository → name it → Public → Create</strong>, then <strong>Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save</strong>. Your private repo `SchoolNavigator` is unrelated and should stay private and untouched.</p>
+<h3 id="b-the-protected-site-for-deal-numbers-optional-about-20-minutes">B. The protected site for deal numbers (optional, about 20 minutes)</h3>
+<ol>
+<li>Create a free Cloudflare account at https://dash.cloudflare.com.</li>
+<li>In the dashboard, go to <strong>Workers &amp; Pages → Create → Pages → Upload assets</strong> (direct upload, no Git needed). Name the project, e.g. `chad-private`.</li>
+<li>Upload a folder containing an `index.html` (a simple list of your private pages). Cloudflare gives you `https://chad-private.pages.dev`.</li>
+<li>Turn on protection: open the project → <strong>Settings → General → Enable access policy</strong>. Then open <strong>Manage Access policy</strong> (Zero Trust dashboard) and set the policy to <strong>Allow</strong> only emails equal to your own address (e.g. your Gmail), with the login method <strong>One-time PIN</strong>.</li>
+<li>Make sure the <strong>production</strong> address `chad-private.pages.dev` is covered too, not just previews. In Access → Applications, edit the app's hostname and remove the `*` wildcard if it's there (see the <a href="https://revdoku.com/blog/how-to-password-protect-a-cloudflare-pages-site/">walkthrough</a>).</li>
+<li>Test it: open the address in a private/incognito window on your PC. You should get the Cloudflare email-code page. Enter your email, get the code, and confirm the page opens. Also try a direct image link; it should ask for the code too.</li>
+<li>In the car (parked), open the same address, type your email, read the code on your phone, and type it in.</li>
+</ol>
+<p>To add files later, go to the Pages project → <strong>Create deployment → Upload</strong>, or have a bot upload with Cloudflare's command-line tool (`wrangler pages deploy`) using a token you create. Don't paste tokens into pages.</p>
+<hr />
+<h2 id="3-folder-and-naming-convention">3. Folder and naming convention</h2>
+<h3 id="rules">Rules</h3>
+<ul>
+<li><strong>Lowercase, hyphens, no spaces:</strong> `trade-area-map`, not `Trade Area Map`.</li>
+<li><strong>Every deliverable is a folder with an `index.html`.</strong> Then the address can end in `/` and you don't need to type `.html`.</li>
+<li><strong>Stable "latest" path + versioned copies.</strong> The folder's `index.html` is always the latest version. Older versions are kept beside it as `v1.html`, `v2.html`, and so on.</li>
+<li><strong>Two levels:</strong> `<topic>/<item>/`. Topics: `laundromat`, `guides`, `reports`, `dashboards`.</li>
+<li><strong>Images:</strong> put them in the same folder as the page and use relative links (`trade_area_map_v2.jpg`). Keep each image under about 2 MB where possible; use JPG for photos and map exports.</li>
+<li><strong>A hub page</strong> lists everything with big tap targets.</li>
+</ul>
+<h3 id="layout-public-site-willis9980laundromat-maps">Layout: public site (`willis9980/laundromat-maps`)</h3>
+<p>```
+laundromat-maps/
+├─ index.html                      ← the trade-area map (existing; don't move it)
+├─ trade_area_map_v1.jpg           ← existing
+├─ trade_area_map_v1_hotspots.jpg  ← existing
+├─ hub/index.html                  ← list of everything (public + links to private site)
+├─ guide/index.html                ← this guide (rendered)
+├─ docs/tesla-viewing-guide.md     ← this guide (markdown source)
+└─ laundromat/
+   └─ trade-area-map/
+      ├─ index.html                ← stable "latest" map (copy of the newest version)
+      ├─ v1.html                   ← version 1
+      └─ v1.jpg, v1_hotspots.jpg
+```</p>
+<p>The map stays at the root so <strong>https://willis9980.github.io/laundromat-maps/ keeps working</strong>. When a new map version is made, the bot can also publish it under `laundromat/trade-area-map/` without touching the root.</p>
+<h3 id="addresses">Addresses</h3>
+<table>
+<thead>
+<tr>
+<th>Say…</th>
+<th>Opens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"pull up the hub" / "show me everything"</td>
+<td>https://willis9980.github.io/laundromat-maps/hub/</td>
+</tr>
+<tr>
+<td>"pull up the map"</td>
+<td>https://willis9980.github.io/laundromat-maps/ (existing) or https://willis9980.github.io/laundromat-maps/laundromat/trade-area-map/ (stable latest, once published there)</td>
+</tr>
+<tr>
+<td>"show map version 1"</td>
+<td>https://willis9980.github.io/laundromat-maps/laundromat/trade-area-map/v1.html</td>
+</tr>
+<tr>
+<td>"open the Tesla guide"</td>
+<td>https://willis9980.github.io/laundromat-maps/guide/</td>
+</tr>
+<tr>
+<td>"pull up the deal sheet" (protected)</td>
+<td>https://chad-private.pages.dev/laundromat/deal-sheet/</td>
+</tr>
+</tbody>
+</table>
+<p>Pattern: `https://willis9980.github.io/laundromat-maps/<topic>/<item>/` for public items and `https://chad-private.pages.dev/<topic>/<item>/` for protected items.</p>
+<h3 id="tip-for-the-car">Tip for the car</h3>
+<p>Bookmark the hub page in the Tesla browser. Since the 2026.26 update, bookmarks sync across Teslas on the same Tesla Profile, and frequently visited sites appear on the browser's start screen (<a href="https://www.notateslaapp.com/news/4621/tesla-adds-bookmark-syncing-larger-content-full-screen-video-and-camera-support-to-browser-in-202626-update">Not a Tesla App</a>). After that, "pull up the map" is two taps: hub, then map. Typing is the slow part, and the browser remembers addresses you've typed before (<a href="https://tesktop.com/blog/tesla-browser-guide/">Tesktop</a>).</p>
+<h3 id="rules-for-bots">Rules for bots</h3>
+<ul>
+<li>Publish only to the tier that matches the content (section 4).</li>
+<li>Never overwrite or move the root `index.html` map unless asked.</li>
+<li>Add a `.nojekyll` file (already present) so Pages serves files as they are. Because of that, markdown files are <strong>not</strong> turned into web pages, so every markdown deliverable also needs an HTML version (like `guide/index.html`).</li>
+<li>After publishing, check that the address returns HTTP 200, and give Chad the exact address.</li>
+</ul>
+<hr />
+<h2 id="4-public-vs-protected-vs-never-online">4. Public vs protected vs never online</h2>
+<table>
+<thead>
+<tr>
+<th>Content</th>
+<th>Examples</th>
+<th>Where it goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Public (non-sensitive)</strong></td>
+<td>This guide, general how-tos, public market research, maps built only from public data with no deal notes</td>
+<td>Public GitHub Pages: `willis9980.github.io/laundromat-maps/…`</td>
+</tr>
+<tr>
+<td><strong>Protected (business-sensitive)</strong></td>
+<td>Deal numbers: asking prices you're negotiating, offers, seller names and contacts, revenue and expense figures, financial models, lease terms, loan details</td>
+<td>Cloudflare Pages + Access (email PIN). Until that's set up: keep it on your PC/OneDrive, or view it on your phone.</td>
+</tr>
+<tr>
+<td><strong>Never web-hosted</strong></td>
+<td>ReincarnAtIon: family voice samples and voice clones, likeness images or 3D models, personal history, health, or family details about your father or relatives; also passwords, account numbers, IDs</td>
+<td>Only on your PC, OneDrive, or a private repo. View on the PC or phone, not through a public link.</td>
+</tr>
+</tbody>
+</table>
+<p>Notes:</p>
+<ul>
+<li><strong>A public repo is public even if nobody links to it.</strong> Search engines and scanners can find it. Deleting a file later doesn't remove it from the git history.</li>
+<li><strong>Passwords and unguessable links are not enough for ReincarnAtIon material.</strong> Voice and likeness data can't be "un-leaked".</li>
+<li>If a deliverable mixes public and sensitive parts, publish a public version without the sensitive parts and put the full version on the protected site.</li>
+</ul>
+<hr />
+<h2 id="5-what-the-tesla-browser-can-and-cant-do">5. What the Tesla browser can and can't do</h2>
+<p>Sources are linked. <strong>Unverified</strong> means I couldn't confirm it from a reliable source.</p>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>What we know</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engine</td>
+<td>Chromium-based, so normal modern websites and web apps work. The 2026.26 Summer Update moved it to Chromium 148 and changed the default zoom/pixel density.</td>
+<td><a href="https://tesktop.com/blog/tesla-browser-guide/">Tesktop</a>, <a href="https://codriver.io/guides/tesla-browser-summer-2026-update">codriver</a></td>
+</tr>
+<tr>
+<td>Parked vs driving</td>
+<td>Browsing and video are meant for when the car is parked; expect them to pause or close when you shift out of Park. Plan to view pages while parked or charging.</td>
+<td><a href="https://tesktop.com/blog/tesla-browser-guide/">Tesktop</a></td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>Needs Premium Connectivity for the car's cellular data, or Wi-Fi / a phone hotspot.</td>
+<td><a href="https://www.evspeedy.com/tesla-browser/">EV Speedy, citing Tesla</a></td>
+</tr>
+<tr>
+<td>Local files (`file://`, USB)</td>
+<td>No file access: you can't open files from a USB drive in the browser. So a file saved on a USB stick or on your PC can't be opened directly; it has to be on a web address. Whether typing `file://` does anything is <strong>unverified</strong>, but it doesn't matter because there's nothing to open.</td>
+<td><a href="https://tesktop.com/blog/tesla-browser-guide/">Tesktop</a></td>
+</tr>
+<tr>
+<td>Downloads</td>
+<td>No downloads. Pages must show content directly, not offer a file to save.</td>
+<td><a href="https://tesktop.com/blog/tesla-browser-guide/">Tesktop</a>, <a href="https://geticar.com/guides/tesla-browser">iCar</a></td>
+</tr>
+<tr>
+<td>PDFs</td>
+<td><strong>Unverified.</strong> I found no reliable statement either way. Since downloads don't work, deliver reports as HTML pages (plus images) rather than PDFs.</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Extensions</td>
+<td>None.</td>
+<td><a href="https://tesktop.com/blog/tesla-browser-guide/">Tesktop</a></td>
+</tr>
+<tr>
+<td>Popups / sign-ins</td>
+<td>Popup and OAuth/SSO behavior is <strong>unverified</strong>. Keyboard problems when signing in are reported (special characters missing until restart; no copy and paste). Avoid pages that need popups or sign-in.</td>
+<td><a href="https://teslamotorsclub.com/tmc/threads/no-way-to-enter-an-email-address-in-the-browser.339349/">TMC</a></td>
+</tr>
+<tr>
+<td>Video</td>
+<td>Video plays while parked and pauses when leaving Park. Some streaming sites now open full screen. Not needed for maps and reports.</td>
+<td><a href="https://drivewatch.app/blog/how-to-watch-youtube-in-a-tesla/">DriveWatch</a>, <a href="https://www.notateslaapp.com/news/4621/tesla-adds-bookmark-syncing-larger-content-full-screen-video-and-camera-support-to-browser-in-202626-update">Not a Tesla App</a></td>
+</tr>
+<tr>
+<td>Memory / large pages</td>
+<td>Owners report the browser crashing on sites with large content. Exact memory limits are <strong>unverified</strong>. Keep images moderate (the map's original PNGs were 4.6 MB and 6.5 MB; the published JPGs are about 0.9 MB and 1.3 MB). If a page freezes, close and reopen the browser.</td>
+<td><a href="https://teslamotorsclub.com/tmc/threads/no-way-to-enter-an-email-address-in-the-browser.339349/">TMC</a>, <a href="https://tesktop.com/blog/tesla-browser-guide/">Tesktop</a></td>
+</tr>
+<tr>
+<td>Cookies / logins</td>
+<td>One source says sites you signed in to stay signed in between drives. Another owner said passwords aren't saved. Treat as <strong>partly verified</strong>: don't rely on staying signed in.</td>
+<td><a href="https://geticar.com/guides/tesla-browser">iCar</a>, <a href="https://teslamotorsclub.com/tmc/threads/can-the-in-car-browser-save-passwords.46284/">TMC</a></td>
+</tr>
+<tr>
+<td>History / bookmarks</td>
+<td>Browsing history and autocomplete exist (clear with Controls → Service → Delete Browser Data). Bookmarks sync with your Tesla Profile (2026.26).</td>
+<td><a href="https://www.notateslaapp.com/news/745/tesla-updates-its-browser-with-autocomplete-browsing-history-and-more">Not a Tesla App (2022 features)</a>, <a href="https://www.notateslaapp.com/news/4621/tesla-adds-bookmark-syncing-larger-content-full-screen-video-and-camera-support-to-browser-in-202626-update">Not a Tesla App (2026.26)</a></td>
+</tr>
+<tr>
+<td>Zoom</td>
+<td>No manual zoom setting; pinch-to-zoom works on most pages. 2026.26 made the default zoom larger, which can switch responsive sites to a tablet/mobile layout.</td>
+<td><a href="https://www.notateslaapp.com/news/4621/tesla-adds-bookmark-syncing-larger-content-full-screen-video-and-camera-support-to-browser-in-202626-update">Not a Tesla App</a>, <a href="https://tesktop.com/blog/tesla-browser-guide/">Tesktop</a></td>
+</tr>
+<tr>
+<td>Screen</td>
+<td>Large center touchscreen (the new Model Y has a 16-inch screen). Use big text and big buttons.</td>
+<td><a href="https://www.notateslaapp.com/news/4254/all-tesla-model-ys-now-get-black-headliner-16-inch-screen">Not a Tesla App</a></td>
+</tr>
+<tr>
+<td>Blocking</td>
+<td>Since 2026.20 the browser can be blocked with parental controls. If it won't open, check that.</td>
+<td><a href="https://codriver.io/guides/tesla-browser-summer-2026-update">codriver</a></td>
+</tr>
+</tbody>
+</table>
+<p>I couldn't open Tesla's own owner's manual pages (the fetch failed), so the Tesla points above come from Tesla-focused publications and owner forums.</p>
+<h3 id="design-tips-for-pages-meant-for-the-car">Design tips for pages meant for the car</h3>
+<ul>
+<li>One self-contained HTML page per deliverable; embed small data, link images relatively.</li>
+<li>Large fonts (18 px or more), large buttons and links (at least 44 px tall), high contrast.</li>
+<li>A "back to hub" link at the top of every page.</li>
+<li>Include a static image fallback next to interactive maps (the current map already links to a static map image and hot-spot close-ups).</li>
+<li>No downloads, no PDFs, no sign-in popups, no autoplaying video.</li>
+</ul>
+<hr />
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Tesktop, "The Tesla browser: what it can do and its limits" (updated Oct 17, 2026): https://tesktop.com/blog/tesla-browser-guide/</li>
+<li>codriver.io, "What Tesla's summer 2026 update means for browser apps": https://codriver.io/guides/tesla-browser-summer-2026-update</li>
+<li>Not a Tesla App, 2026.26 browser changes (Aug 27, 2026): https://www.notateslaapp.com/news/4621/tesla-adds-bookmark-syncing-larger-content-full-screen-video-and-camera-support-to-browser-in-202626-update</li>
+<li>Not a Tesla App, browser autocomplete and history: https://www.notateslaapp.com/news/745/tesla-updates-its-browser-with-autocomplete-browsing-history-and-more</li>
+<li>iCar for Tesla, browser guide: https://geticar.com/guides/tesla-browser</li>
+<li>EV Speedy, Tesla browser speed and connectivity (updated Nov 25, 2026): https://www.evspeedy.com/tesla-browser/</li>
+<li>DriveWatch, watching YouTube in a Tesla (Nov 16, 2026): https://drivewatch.app/blog/how-to-watch-youtube-in-a-tesla/</li>
+<li>Tesla Motors Club, keyboard/crash reports: https://teslamotorsclub.com/tmc/threads/no-way-to-enter-an-email-address-in-the-browser.339349/</li>
+<li>Tesla Motors Club, saved passwords: https://teslamotorsclub.com/tmc/threads/can-the-in-car-browser-save-passwords.46284/</li>
+<li>GitHub Docs, Pages visibility: https://docs.github.com/en/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site</li>
+<li>GitHub Docs, Pages limits: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits</li>
+<li>Cloudflare Docs, Access one-time PIN: https://developers.cloudflare.com/cloudflare-one/identity/one-time-pin/</li>
+<li>Revdoku, protecting Cloudflare Pages with Access: https://revdoku.com/blog/how-to-password-protect-a-cloudflare-pages-site/</li>
+<li>Netlify Docs, password protection: https://docs.netlify.com/manage/security/secure-access-to-sites/password-protection/</li>
+<li>StatiCrypt: https://github.com/robinmoisson/staticrypt</li>
+</ul>
+<hr><div class="nav"><a href="../">Trade-area map</a><a href="../hub/">Hub (all outputs)</a><a href="../docs/tesla-viewing-guide.md">Markdown source</a></div>
+</body></html>
